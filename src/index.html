@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OLED Face Lab — 128×64 Robot Expression Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">OLED FACE LAB</div>
+      <div class="sub">128×64 · SSD1309</div>
+    </div>
+    <div class="header-actions">
+      <button id="btn-new" title="새로 시작 (Ctrl+N)">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="14 3 14 9 20 9"/></svg>
+        새로 만들기
+      </button>
+      <button id="btn-save">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        JSON 저장
+      </button>
+      <button id="btn-load">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        JSON 불러오기
+      </button>
+      <button class="primary" id="btn-export">
+        <svg class="icon" viewBox="0 0 24 24" stroke="#1a1208"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Arduino 내보내기
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT TOOLBAR -->
+    <aside class="toolbar">
+      <button class="tool-btn" data-tool="pen" title="펜 (B)">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="6" cy="6" r="1"/></svg>
+        <span class="key">B</span>
+      </button>
+      <button class="tool-btn" data-tool="eraser" title="지우개 (E)">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="5" y1="19" x2="22" y2="19"/></svg>
+        <span class="key">E</span>
+      </button>
+      <button class="tool-btn" data-tool="line" title="직선 (L)">
+        <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/></svg>
+        <span class="key">L</span>
+      </button>
+      <button class="tool-btn" data-tool="rect" title="사각형 (R)">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>
+        <span class="key">R</span>
+      </button>
+      <button class="tool-btn" data-tool="ellipse" title="타원 (O)">
+        <svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="6"/></svg>
+        <span class="key">O</span>
+      </button>
+      <button class="tool-btn" data-tool="fill" title="채우기 (F)">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M19 11h-1.7c-.7-2-2.6-3.5-4.8-3.5-2.8 0-5 2.2-5 5 0 1.4.6 2.7 1.5 3.6"/><path d="M12 22l-7-7 7-7 7 7-7 7z"/><circle cx="19" cy="18" r="2"/></svg>
+        <span class="key">F</span>
+      </button>
+      <button class="tool-btn" data-tool="select" title="영역 선택 (S) — 드래그로 사각형 지정 후 [내 프리셋]에서 저장">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 2"/></svg>
+        <span class="key">S</span>
+      </button>
+      <div class="divider"></div>
+      <button class="tool-btn" id="btn-symmetry" title="좌우대칭 (M)">
+        <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2 2"/><path d="M5 12l3-3v2h3v2H8v2z"/><path d="M19 12l-3-3v2h-3v2h3v2z"/></svg>
+        <span class="key">M</span>
+      </button>
+      <button class="tool-btn" id="btn-invert" title="색 반전">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" fill="currentColor" stroke="none"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button class="tool-btn" id="btn-clear" title="현재 프레임 지우기">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+      </button>
+      <div class="divider"></div>
+      <button class="tool-btn" id="btn-undo" title="실행취소 (Ctrl+Z)">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+      </button>
+      <button class="tool-btn" id="btn-redo" title="다시실행 (Ctrl+Shift+Z)">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+      </button>
+    </aside>
+
+    <!-- WORKSPACE -->
+    <section class="workspace">
+      <div class="canvas-wrap">
+        <div class="canvas-stage">
+          <canvas id="editor-canvas" width="1024" height="512"></canvas>
+          <canvas id="overlay-canvas" width="1024" height="512"></canvas>
+        </div>
+      </div>
+
+      <div class="workspace-bottom">
+        <div class="preview-block">
+          <div class="label">실제 크기 (1×)</div>
+          <canvas class="preview-canvas" id="preview-1x" width="128" height="64"></canvas>
+        </div>
+        <div class="preview-block">
+          <div class="label">2× 미리보기</div>
+          <canvas class="preview-canvas preview-2x" id="preview-2x" width="256" height="128"></canvas>
+        </div>
+
+        <div class="anim-controls">
+          <div class="anim-row">
+            <button id="btn-play" class="primary">
+              <svg class="icon" viewBox="0 0 24 24" stroke="#1a1208" fill="#1a1208"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              애니메이션 재생
+            </button>
+            <label class="checkbox">
+              <input type="checkbox" id="onion-skin"> 어니언 스킨
+            </label>
+          </div>
+          <div class="anim-row">
+            <span style="color:var(--text-muted); font-size:11px;">기본</span>
+            <input type="number" id="default-ms" value="167" min="20" max="9999" class="ms-input">
+            <span style="color:var(--text-muted); font-size:11px;">ms</span>
+            <span id="fps-equiv" style="color:var(--accent-dim); font-size:11px; font-variant-numeric: tabular-nums; min-width:62px;">≈ 6 fps</span>
+            <button id="btn-apply-all" style="font-size:11px; padding:5px 10px;" title="모든 프레임에 동일한 재생 시간 적용">전체 적용</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL -->
+    <aside class="panel">
+      <div class="panel-section">
+        <div class="panel-header">
+          <span>프레임</span>
+          <span class="count" id="frame-count">1</span>
+        </div>
+        <div class="panel-body">
+          <div class="frames-list" id="frames-list"></div>
+          <div class="frame-actions">
+            <button id="btn-duplicate-frame">
+              <svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px;"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              복제
+            </button>
+            <button class="danger" id="btn-delete-frame">
+              <svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              삭제
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-section flex">
+        <div class="panel-header">
+          <span>표정 프리셋</span>
+          <span class="count">스탬프</span>
+        </div>
+        <div class="preset-tabs">
+          <button class="preset-tab active" data-cat="eyes">눈</button>
+          <button class="preset-tab" data-cat="mouths">입</button>
+          <button class="preset-tab" data-cat="brows">눈썹</button>
+          <button class="preset-tab" data-cat="extras">기타</button>
+          <button class="preset-tab" data-cat="user">내 프리셋</button>
+        </div>
+        <div class="preset-grid" id="preset-grid"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- STATUS BAR -->
+  <div class="statusbar">
+    <div class="stat">픽셀 <span class="v accent" id="stat-coord">—</span></div>
+    <div class="stat">도구 <span class="v" id="stat-tool">PEN</span></div>
+    <div class="stat">대칭 <span class="v" id="stat-sym">OFF</span></div>
+    <div class="stat">바이트 <span class="v" id="stat-bytes">1024</span></div>
+    <div class="stat right">단축키 — <span style="color:var(--text-dim)">B</span> 펜 · <span style="color:var(--text-dim)">E</span> 지우개 · <span style="color:var(--text-dim)">L/R/O</span> 도형 · <span style="color:var(--text-dim)">S</span> 영역선택 · <span style="color:var(--text-dim)">M</span> 대칭 · <span style="color:var(--text-dim)">SHIFT</span> 비례 · <span style="color:var(--text-dim)">ESC</span> 취소</div>
+  </div>
+
+  <!-- EXPORT MODAL -->
+  <div class="modal-backdrop" id="export-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">EXPORT</div>
+        <span style="color:var(--text-muted); font-size:11px;">Arduino 코드 자동 생성</span>
+        <button class="modal-close" id="btn-close-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="format-tabs" id="format-tabs">
+          <button class="format-tab active" data-format="adafruit">Adafruit GFX</button>
+          <button class="format-tab" data-format="u8g2">U8g2 (XBM)</button>
+          <button class="format-tab" data-format="raw">Raw bytes (hex)</button>
+          <button class="format-tab" data-format="json">JSON</button>
+        </div>
+        <div class="format-info" id="format-info"></div>
+        <textarea class="code-area" id="code-output" readonly></textarea>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-download-code">파일로 저장</button>
+        <button class="primary" id="btn-copy-code">클립보드 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="file-input" accept=".json" style="display:none">
+
+  <div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
